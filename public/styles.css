@@ -612,3 +612,156 @@ header.top::before, header.top::after { display: none; }
 .top-title { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
 .kv b { font-size: 1.1rem; }
 @media (max-width: 430px) { .lp-txt { display: none; } }
+
+/* =====================================================================
+   STYLE « MA CARRIÈRE » (version claire, celle de l'appli) :
+   fond gris-bleu clair, barre d'onglets bleu marine à icônes pleines,
+   cartes blanches très arrondies, texte bleu nuit, boutons à contour,
+   tuiles grises pour les chiffres. Pas de verre ni d'effets.
+   ===================================================================== */
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --bg: #eef1f6;
+  --ink: #0b1736;
+  --ink-2: #5a6a86;
+  --ink-3: #8a97ad;
+  --navy: #13307a;
+  --navy-2: #0e2766;
+  --accent: #1b3f9e;
+  --live: #e0263b; --good: #1e9e57; --warn: #e48a00; --gold: #e4a400;
+  --win: #1e9e57; --draw: #e48a00; --loss: #e0263b;
+  --card: #ffffff; --card-line: #e1e7f0;
+  --tile: #f1f4f9;
+  --g-fill: #f1f4f9; --g-line: #e6ebf2; --g-edge: #e1e7f0; --g-rim: #ffffff;
+  --shadow: 0 2px 12px rgba(16, 36, 84, .06);
+  --num: var(--font);
+  --r-xl: 30px; --r-lg: 28px; --r-md: 22px; --r-sm: 18px;
+  color-scheme: light;
+}
+body { background: var(--bg); color: var(--ink); }
+body::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 70; background: linear-gradient(180deg, #6f84ad, var(--navy)); pointer-events: none; }
+.sky, .veil { display: none; }
+
+/* Cartes blanches */
+.glass, .glass.press {
+  background: var(--card); border: 1.5px solid var(--card-line); border-radius: var(--r-lg);
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow);
+}
+.glass::before, .glass::after { display: none; }
+.press.down.glass { box-shadow: 0 1px 4px rgba(16, 36, 84, .08); }
+.press.down { transform: scale(.97); }
+
+/* Tuiles grises et lignes */
+.mrow, .flat, .kv div, .count, .rk, .person:hover { background: var(--tile); border: 0; box-shadow: none; }
+.mrow { border-radius: var(--r-sm); }
+.mrow.is-live { background: #fdeef0; }
+.mrow.is-live::before { background: var(--live); box-shadow: none; }
+.kv div { border-radius: 20px; padding: 14px 16px; }
+.kv small { color: var(--ink-2); font-size: .8rem; font-weight: 600; text-transform: none; letter-spacing: 0; order: 2; }
+.kv div { display: flex; flex-direction: column-reverse; gap: 2px; }
+.kv b { font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+
+/* Boutons à contour (Ma fiche, Ma carrière, Voir tout) */
+.chip, .day, .day.wide, .btn, .follow, .bh-go, select.sel, .field, .addbtn, .mini-fav {
+  background: #fff; color: var(--ink); border: 1.5px solid #dde3ec; box-shadow: none;
+}
+.chip, .btn, .follow { font-weight: 700; }
+.chip.on, .day.on {
+  background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: none;
+}
+.day.on small { color: rgba(255, 255, 255, .8); }
+.day small { color: var(--ink-3); }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: none; }
+.follow.on { color: var(--gold); }
+.count { color: var(--ink-2); background: var(--tile); border: 0; }
+
+/* En-tête de page */
+header.top { padding: 8px 2px 0; margin-bottom: 14px; }
+.eyebrow-top { color: var(--ink-2); }
+.top-title { color: var(--ink); font-weight: 800; }
+.icon-btn { background: #fff; color: var(--ink); border: 1.5px solid #dde3ec; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.live-pill { background: #fff; color: var(--ink); border: 1.5px solid #dde3ec; box-shadow: none; }
+.brand .mark { width: 36px; height: 36px; box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .5); animation: none; }
+
+/* Barre d'onglets bleu marine */
+.dock.onglets {
+  background: var(--navy); border: 0; border-radius: 30px; padding: 8px;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 24px rgba(14, 39, 102, .28);
+}
+.dock.onglets button { color: rgba(255, 255, 255, .72); font-size: .74rem; font-weight: 600; padding: 10px 2px 9px; }
+.dock.onglets button.on { color: #fff; font-weight: 800; }
+.dock.onglets button.on span { position: relative; }
+.dock.onglets button.on span::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); width: 28px; height: 3px; border-radius: 3px; background: #fff; }
+.dock.onglets svg { width: 25px; height: 25px; }
+.dock .blob { top: 8px; background: rgba(255, 255, 255, .13); box-shadow: none; border-radius: 22px; }
+.dock .badge-dot { box-shadow: 0 0 0 2px var(--navy); }
+@media (max-width: 400px) { .dock.onglets button { font-size: .64rem; } .dock.onglets svg { width: 22px; height: 22px; } }
+
+/* Titres comme « Entraînement » */
+.sec { margin: 24px 6px 12px; }
+.sec h2 { font-size: 1.35rem; font-weight: 800; color: var(--ink); text-transform: none; letter-spacing: -.01em; }
+.region h3 { color: var(--ink-2); }
+.label { color: var(--ink-2); }
+.bh-toggle b { color: var(--ink); font-size: 1.05rem; }
+.bh-toggle small, .muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.block { padding: 10px 10px 12px; }
+
+/* Textes et états */
+.mt { color: var(--ink); }
+.mst, .fin { color: var(--ink-2); }
+.ko { color: var(--ink); }
+.lmin, .msc.live b, :root[data-theme="light"] .lmin, :root[data-theme="light"] .msc.live b { color: var(--live); }
+.pill { background: var(--tile); color: var(--ink-2); }
+.pill.live { background: #fde3e6; color: var(--live); box-shadow: none; }
+.state .em { filter: grayscale(.2); }
+.skel { background: linear-gradient(90deg, #eef2f7, #e1e7f0, #eef2f7); background-size: 200% 100%; }
+.demo-bar { background: #fff8e6; border: 1.5px solid #f3dfa8; color: #6b5a2a; box-shadow: none; }
+.demo-bar b { color: #b07b00; }
+.note, .foot { color: var(--ink-3); }
+.toast { background: #fff; color: var(--ink); border: 1.5px solid var(--card-line); box-shadow: 0 10px 30px rgba(16, 36, 84, .16); }
+.toast span { color: var(--ink-2); }
+.sw { background: #d6dde8; border: 0; }
+.sw[aria-checked="true"] { background: var(--good); }
+
+/* Onglets internes (Matchs, Classement…) */
+.seg { background: #e6ebf3; border: 0; box-shadow: none; }
+.seg button { color: var(--ink-2); }
+.seg button.on { color: var(--ink); }
+.seg .blob { background: #fff; box-shadow: 0 2px 8px rgba(16, 36, 84, .12); }
+
+/* Tableaux */
+th { color: var(--ink-3); }
+td { border-top-color: #edf1f6; color: var(--ink); }
+tr.hl td { background: #e8effc; }
+.rk { color: var(--ink); }
+
+/* Suivis en ronds */
+.av { background: #fff; border: 1.5px solid var(--card-line); box-shadow: 0 0 0 2.5px var(--navy); }
+.rail a { color: var(--ink-2); }
+.rail a:first-child .av { border: 1.5px dashed #b9c4d6; box-shadow: none; }
+.av .plus { color: var(--ink-2); }
+
+/* Fiche joueur comme la carte de profil de « Ma carrière » */
+.ent.pro { flex-direction: row; text-align: left; align-items: center; gap: 16px; padding: 20px; }
+.ent.pro .grow { justify-items: start; }
+.ent.pro h1 { font-size: 1.7rem; font-weight: 800; text-transform: none; letter-spacing: -.02em; }
+.ent.pro .big.photo { width: 116px; height: 116px; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--card-line), 0 4px 14px rgba(16, 36, 84, .12); background: var(--tile); }
+.ent .big { background: var(--tile); }
+@media (max-width: 420px) { .ent.pro { flex-wrap: wrap; } .ent.pro .big.photo { width: 96px; height: 96px; } }
+
+/* Barres de stats */
+.bar { background: #e6ebf3; }
+.bar i { background: var(--navy); }
+.bar.a i { background: #e85a6d; }
+.logo.ph { box-shadow: none; }
+.pn { background: rgba(6, 14, 10, .55); }
+.winner { color: #4a3300; }
+.scorers { color: var(--ink-2); }
+.searchbox input { color: var(--ink); }
+.searchbox input::placeholder { color: var(--ink-3); }
+.tile .badge { background: var(--tile); }
+.tile .t2 { color: var(--ink-2); }
+.addbtn { border-radius: 22px; }
+.dock.onglets button.on span { overflow: visible; }
+.kv small { order: 0; }
+.kv div { justify-content: flex-start; }

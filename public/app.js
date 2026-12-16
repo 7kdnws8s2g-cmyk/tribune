@@ -1230,10 +1230,10 @@ async function renderProfile() {
 }
 function applySettings() {
   const r = document.documentElement;
-  r.dataset.theme = "dark"; // un seul univers visuel, comme « Ma carrière »
+  r.dataset.theme = "light"; // un seul univers visuel, comme « Ma carrière » : clair et sobre
   r.dataset.opaque = settings.opaque ? "1" : "0";
   r.dataset.motion = settings.motion ? "1" : "0";
-  $('meta[name="theme-color"]').content = "#0a1f52";
+  $('meta[name="theme-color"]').content = "#13307a";
 }
 
 /* ====================== Notifications ====================== */
