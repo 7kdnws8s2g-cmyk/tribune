@@ -277,7 +277,7 @@ function placeBlobs() {
     if (on && blob) { blob.style.width = on.offsetWidth + "px"; blob.style.transform = `translateX(${on.offsetLeft}px)`; lastBlob = `width:${on.offsetWidth}px;transform:translateX(${on.offsetLeft}px)`; }
   }
   const dockOn = $(".dock button.on"), blob = $("#dockBlob");
-  if (dockOn) { blob.style.opacity = 1; blob.style.width = dockOn.offsetWidth + "px"; blob.style.transform = `translateX(${dockOn.offsetLeft}px)`; }
+  if (dockOn) { blob.style.opacity = 1; blob.style.width = dockOn.offsetWidth + "px"; blob.style.height = dockOn.offsetHeight + "px"; blob.style.transform = `translate(${dockOn.offsetLeft}px, ${dockOn.offsetTop - 6}px)`; }
   else blob.style.opacity = 0;
 }
 
@@ -313,12 +313,14 @@ const routes = [
   [/^#\/match\/([\w-]+)\/([\w.\-]+)\/(\d+)(?:\/(\w+))?$/, (s, l, id, t) => renderMatch(s, l, id, t || "resume"), null],
 ];
 let refreshTimer = null;
+const TAB_NAMES = { home: "Matchs", live: "En direct", comps: "Compétitions", favs: "Favoris", search: "Recherche", profile: "Profil" };
 function setChrome(tab, title) {
   $$(".dock button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   const root = !title;
   $("#backBtn").classList.toggle("hidden", root);
   $("#brand").classList.toggle("hidden", !root);
-  $("#topTitle").textContent = title || "";
+  $("#topTitle").textContent = root ? (TAB_NAMES[tab] || "Tribune") : title;
+  $("#topSub").textContent = root ? "Tribune" : (TAB_NAMES[tab] || "Tribune");
   $("#searchBtn").classList.toggle("hidden", tab === "search");
   requestAnimationFrame(placeBlobs);
 }
@@ -781,7 +783,7 @@ async function renderPlayer(s, l, id) {
     ["Pied fort", a.foot || a.footed || a.preferredFoot || ""], ["Club", team.displayName || ""],
   ].filter(([, v]) => v);
   view().innerHTML = `
-    <section class="ent glass"><span class="big photo">${face(a.headshot?.href, a.displayName, "")}</span>
+    <section class="ent glass pro"><span class="big photo">${face(a.headshot?.href, a.displayName, "")}</span>
       <div class="grow"><h1>${esc(a.displayName)}</h1>${team.id ? `<a class="muted row" style="text-decoration:none;gap:6px;margin-top:3px" href="#/team/${s}/${payload.l !== "x" ? payload.l : "auto"}/${team.id}">${logo({ logo: team.logos?.[0]?.href, abbreviation: team.abbreviation }, "logo")}<span>${esc(team.displayName || "")}</span></a>` : ""}</div>
       ${followBtn("players", payload, isFav("players", a.id))}</section>
     <div class="glass" style="padding:14px;margin-top:14px"><div class="kv">${info.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div></div>
@@ -1215,7 +1217,6 @@ async function renderProfile() {
     <p class="note">S'appliquent à tes favoris : joueurs (leurs buts, cartons, entrées), clubs (tous leurs matchs), compétitions (buts, cartons rouges, début et fin des matchs). Au-delà de 5 alertes par minute, elles sont regroupées.</p>
     <div class="sec"><h2>Apparence</h2></div>
     <div class="glass set">
-      <div class="it"><div class="grow">Thème</div><select class="sel" data-set="theme" aria-label="Thème"><option value="auto" ${settings.theme === "auto" ? "selected" : ""}>Automatique</option><option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Sombre</option><option value="light" ${settings.theme === "light" ? "selected" : ""}>Clair</option></select></div>
       <div class="it"><div class="grow">Opacité renforcée<small>Moins de transparence, meilleur contraste</small></div>${sw("opaque", settings.opaque)}</div>
       <div class="it"><div class="grow">Animations<small>Transitions, effets de verre et rebonds</small></div>${sw("motion", settings.motion)}</div>
     </div>
@@ -1229,10 +1230,10 @@ async function renderProfile() {
 }
 function applySettings() {
   const r = document.documentElement;
-  if (settings.theme === "auto") r.removeAttribute("data-theme"); else r.dataset.theme = settings.theme;
+  r.dataset.theme = "dark"; // un seul univers visuel, comme « Ma carrière »
   r.dataset.opaque = settings.opaque ? "1" : "0";
   r.dataset.motion = settings.motion ? "1" : "0";
-  $('meta[name="theme-color"]').content = (settings.theme === "light" || (settings.theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) ? "#e4ebf8" : "#070b18";
+  $('meta[name="theme-color"]').content = "#0a1f52";
 }
 
 /* ====================== Notifications ====================== */
@@ -1380,7 +1381,7 @@ let pressed = null;
 document.addEventListener("pointerdown", e => { pressed = e.target.closest(".press, .dock button"); pressed?.classList.add("down"); }, { passive: true });
 const release = () => { pressed?.classList.remove("down"); pressed = null; };
 ["pointerup", "pointercancel", "pointerleave", "dragstart"].forEach(ev => document.addEventListener(ev, release, { passive: true }));
-document.addEventListener("scroll", () => { $("#top").classList.toggle("compact", scrollY > 24); }, { passive: true });
+document.addEventListener("scroll", () => { $("#dock").classList.toggle("stuck", scrollY > 70); }, { passive: true });
 addEventListener("resize", debounce(placeBlobs, 100));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { localWatch().catch(() => {}); if (/^#\/(home|live)?$|^$/.test(location.hash)) route(true); } });
 
