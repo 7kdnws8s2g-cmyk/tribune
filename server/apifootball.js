@@ -4,7 +4,9 @@
 
 const BASE = process.env.APIFOOTBALL_BASE || "https://v3.football.api-sports.io";
 const KEY = process.env.APIFOOTBALL_KEY || "";
-export const enabled = () => !!KEY;
+// Si API-Football refuse (offre, saison non incluse, quota épuisé), on repasse sur ESPN pendant un moment
+let blockedUntil = 0;
+export const enabled = () => !!KEY && Date.now() > blockedUntil;
 
 // Codes de l'app → identifiants API-Football
 export const LEAGUE_IDS = {
@@ -27,7 +29,14 @@ const SLUG_OF = Object.fromEntries(Object.entries(LEAGUE_IDS).map(([k, v]) => [v
 
 /* ---------- Appels et cache ---------- */
 const cache = new Map();
-export const quota = { remaining: null, limit: null, lastError: "" };
+export const quota = { remaining: null, limit: null, lastError: "", fallback: false };
+function block(msg) {
+  quota.lastError = String(msg);
+  if (/plan|season|subscri|access|limit|quota|request|token|key/i.test(msg)) {
+    blockedUntil = Date.now() + 3 * 3600e3; // nouvel essai dans 3 heures
+    quota.fallback = true;
+  }
+}
 async function af(path, ttl) {
   const hit = cache.get(path);
   if (hit && Date.now() - hit.t < ttl) return hit.v;
@@ -35,10 +44,11 @@ async function af(path, ttl) {
   const rem = r.headers.get("x-ratelimit-requests-remaining"), lim = r.headers.get("x-ratelimit-requests-limit");
   if (rem !== null) quota.remaining = Number(rem);
   if (lim !== null) quota.limit = Number(lim);
-  if (!r.ok) { if (hit) return hit.v; throw new Error(`API-Football ${r.status}`); }
+  if (!r.ok) { if (r.status === 429 || r.status === 403 || r.status === 499) block(`HTTP ${r.status}`); if (hit) return hit.v; throw new Error(`API-Football ${r.status}`); }
   const j = await r.json();
   const errs = j.errors && (Array.isArray(j.errors) ? j.errors : Object.values(j.errors));
-  if (errs && errs.length) { quota.lastError = String(errs[0]); if (hit) return hit.v; throw new Error(`API-Football : ${errs[0]}`); }
+  if (errs && errs.length) { block(errs[0]); if (hit) return hit.v; throw new Error(`API-Football : ${errs[0]}`); }
+  if (Date.now() > blockedUntil) quota.fallback = false;
   cache.set(path, { t: Date.now(), v: j.response });
   if (cache.size > 4000) for (const k of [...cache.keys()].slice(0, 800)) cache.delete(k);
   return j.response;
@@ -256,7 +266,7 @@ async function search(q) {
 
 /** Traduit un chemin de l'app (format ESPN) ; renvoie null si la page n'est pas gérée ici (actus, autres sports). */
 export async function handle(path) {
-  if (!KEY) return null;
+  if (!enabled()) return null; // pas de clé ou source bloquée : ESPN prend le relais
   const [p, qs = ""] = path.split("?");
   const q = new URLSearchParams(qs);
   let m;

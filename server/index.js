@@ -132,13 +132,14 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname;
   try {
-    if (p === "/api/health") return sendJSON(res, 200, { ok: true, push: true, subscribers: subs.size, pollMs: POLL_MS, source: AF.enabled() ? "API-Football" : "ESPN", quota: AF.enabled() ? AF.quota : null });
+    if (p === "/api/health") return sendJSON(res, 200, { ok: true, push: true, subscribers: subs.size, pollMs: POLL_MS, source: AF.enabled() ? "API-Football" : "ESPN", quota: process.env.APIFOOTBALL_KEY ? AF.quota : null });
 
     const m = p.match(/^\/espn\/(site|web)(\/apis\/[A-Za-z0-9_\-./]*)$/);
     if (m && req.method === "GET") {
       try {
         const a = await AF.handle(m[2] + url.search).catch(err => ({ error: String(err.message || err) }));
-        if (a) {
+        if (a && a.error && !AF.enabled()) { /* source bloquée à l'instant : on continue avec ESPN ci-dessous */ }
+        else if (a) {
           if (a.error) return sendJSON(res, 502, { error: a.error });
           if (a.code) return sendJSON(res, 404, { error: "Introuvable" });
           return sendJSON(res, 200, a, { "Cache-Control": "no-cache" });
