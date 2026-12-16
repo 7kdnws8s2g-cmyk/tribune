@@ -221,6 +221,49 @@ function stateLabel(ev) {
   return `<span class="pill">${sameDay ? "Aujourd'hui" : esc(fmtDay(ev.date))}</span>`;
 }
 const lastScore = new Map();
+/* ===== Animation « BUT ! » : le ballon rentre dans la cage pour l'équipe qui marque ===== */
+const goalSeen = new Map();
+const goalQueue = [];
+let goalBusy = false;
+function goalCheck(id, state, home, away) {
+  if (state !== "in") { goalSeen.delete(id); return; }
+  const h = +scoreVal(home.score) || 0, a = +scoreVal(away.score) || 0;
+  const prev = goalSeen.get(id);
+  goalSeen.set(id, [h, a]);
+  if (!prev) return;
+  if (h > prev[0]) celebrate(home.team, `${h} – ${a}`);
+  if (a > prev[1]) celebrate(away.team, `${h} – ${a}`);
+}
+function celebrate(team, score) {
+  goalQueue.push({ team, score });
+  if (!goalBusy) nextGoal();
+}
+function nextGoal() {
+  const g = goalQueue.shift();
+  if (!g) { goalBusy = false; return; }
+  goalBusy = true;
+  try { navigator.vibrate?.([120, 60, 220]); } catch {}
+  const el = document.createElement("div");
+  el.className = "goalfx";
+  el.innerHTML = `<div class="gf-card">
+    <svg class="gf-svg" viewBox="0 0 220 120" aria-hidden="true">
+      <defs><pattern id="gfnet" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#9fb0cf" stroke-width="1"/></pattern></defs>
+      <line x1="0" y1="112" x2="220" y2="112" stroke="#1e9e57" stroke-width="4"/>
+      <g class="gf-net"><path d="M40 20 L180 20 L196 104 L24 104 Z" fill="url(#gfnet)" opacity=".9"/></g>
+      <path d="M40 112 L40 20 L180 20 L180 112" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M40 112 L40 20 L180 20 L180 112" fill="none" stroke="#13307a" stroke-width="2" stroke-linejoin="round"/>
+      <g class="gf-ball"><circle cx="0" cy="0" r="11" fill="#fff" stroke="#0b1736" stroke-width="2"/>
+        <path d="M0 -5 L5 -1 L3 5 L-3 5 L-5 -1 Z" fill="#0b1736"/></g>
+    </svg>
+    <div class="gf-txt"><b>BUT !</b><span>${logo(g.team, "logo gf-logo")}${esc(g.team?.shortDisplayName || g.team?.displayName || "")}</span><em>${esc(g.score)}</em></div>
+  </div>`;
+  document.body.appendChild(el);
+  el.addEventListener("click", () => el.remove());
+  setTimeout(() => el.classList.add("out"), 3300);
+  setTimeout(() => { el.remove(); nextGoal(); }, 3700);
+}
+window.__testGoal = () => celebrate({ shortDisplayName: "Paris SG", logos: [] }, "1 – 0");
+
 function matchRow(ev, c) {
   const { home, away, comp } = sides(ev);
   const s = status(ev);
@@ -230,6 +273,7 @@ function matchRow(ev, c) {
   const [ph, pa] = prev ? prev.split("-") : [];
   if (showScore) lastScore.set(ev.id, `${hs}-${as}`);
   if (s.state === "in") liveIds.add(ev.id); else liveIds.delete(ev.id);
+  goalCheck(String(ev.id), s.state, home, away);
   noteTeam(home.team, c.s, c.l); noteTeam(away.team, c.s, c.l);
   const lg = comp?.league?.slug || c.l;
   const reds = id => (comp?.details || []).filter(d => (d.redCard || /red card/i.test(d.type?.text || "")) && String(d.team?.id) === String(id)).length;
@@ -842,6 +886,7 @@ async function renderMatch(s, l, id, tab) {
   setChrome(null, `${home.team?.abbreviation || ""} – ${away.team?.abbreviation || ""}`);
   const showScore = st.state !== "pre";
   const hs = scoreVal(home.score), as = scoreVal(away.score);
+  goalCheck(String(id), st.state, home, away);
   const key = `${hs}-${as}`, prev = lastScore.get(id);
   lastScore.set(id, key);
   const won = cpt => st.state === "post" && (cpt.winner === true || (cpt.winner === undefined && (+scoreVal(cpt.score) > +scoreVal((cpt === home ? away : home).score) || (cpt.shootoutScore ?? -1) > ((cpt === home ? away : home).shootoutScore ?? -1))));
