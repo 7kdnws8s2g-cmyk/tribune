@@ -49,7 +49,7 @@ async function season(lid) {
   return r?.[0]?.seasons?.find(s => s.current)?.year ?? r?.[0]?.seasons?.at(-1)?.year ?? new Date().getFullYear();
 }
 async function liveMap() {
-  const r = await af("/fixtures?live=all", 20e3).catch(() => []);
+  const r = await af("/fixtures?live=all", Number(process.env.APIFOOTBALL_LIVE_MS) || 60e3).catch(() => []);
   return new Map((r || []).map(f => [f.fixture.id, f]));
 }
 
@@ -96,12 +96,14 @@ const leagueMeta = l => l ? [{ name: l.name, logos: l.logo ? [{ href: l.logo, re
 async function scoreboard(slug, dates) {
   const lid = LEAGUE_IDS[slug];
   if (!lid) return null;
-  const s = await season(lid);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  const s = dates ? null : await season(lid);
   let list, round = "";
   if (dates) {
+    // Un seul appel pour TOUTES les compétitions d'un jour, partagé : économise le quota
     const d = `${dates.slice(0, 4)}-${dates.slice(4, 6)}-${dates.slice(6, 8)}`;
-    list = await af(`/fixtures?league=${lid}&season=${s}&date=${d}&timezone=Europe/Paris`, d === today ? 60e3 : 6 * H);
+    const all = await af(`/fixtures?date=${d}&timezone=Europe/Paris`, d === today ? 90e3 : d < today ? 12 * H : 2 * H);
+    list = (all || []).filter(f => f.league?.id === lid);
   } else {
     const rounds = await af(`/fixtures/rounds?league=${lid}&season=${s}&current=true`, 30 * 60e3).catch(() => []);
     round = rounds?.[0] || "";

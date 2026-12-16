@@ -20,7 +20,7 @@ function pickDataDir() {
 }
 const DATA = pickDataDir();
 const PORT = Number(process.env.PORT) || 3000;
-const POLL_MS = Number(process.env.POLL_MS) || (AF.enabled() ? 20000 : 5000); // API-Football : quota partagé, 20 s suffisent
+const POLL_MS = Number(process.env.POLL_MS) || (AF.enabled() ? 60000 : 5000); // API-Football : quota partagé
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
