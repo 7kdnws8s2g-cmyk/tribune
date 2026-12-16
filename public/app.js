@@ -1,5 +1,5 @@
 // Tribune — application (module). Données ESPN, via le serveur Tribune s'il est présent, sinon en direct.
-import { CATALOG, keyOf, findComp, LIVE_LEAGUES } from "./catalog.js";
+import { CATALOG, keyOf, findComp, LIVE_LEAGUES, CUPS } from "./catalog.js";
 import { NOTIF_TYPES, DEFAULT_PREFS, snapshot, diffEvents, isRelevant, scoreVal, sides } from "./detect.js";
 import { demoRespond } from "./demo.js";
 
@@ -362,7 +362,7 @@ function relevantLeagues() {
   return [...m.values()];
 }
 let homeDate = null, homeFilter = "all";
-const TOP_HOME = ["uefa.champions", "fra.1", "eng.1", "esp.1", "ita.1", "ger.1", "uefa.europa", "uefa.europa.conf", "uefa.nations", "fifa.world", "fifa.worldq.uefa", "fifa.friendly", "por.1", "ned.1"];
+const TOP_HOME = ["uefa.champions", "fra.1", "eng.1", "esp.1", "ita.1", "ger.1", "uefa.europa", "uefa.europa.conf", "uefa.nations", "fifa.world", "fifa.worldq.uefa", "fifa.friendly", "por.1", "ned.1", ...CUPS];
 const isNat = t => !!t && (t.nat || COUNTRIES.has(norm(t.name || t.n || t.displayName || "")));
 function followRail() {
   const item = (href, av, label) => `<a class="press" href="${href}"><span class="av">${av}</span><span class="ellip">${esc(label)}</span></a>`;

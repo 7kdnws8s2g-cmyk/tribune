@@ -25,6 +25,31 @@ add("Coupes internationales", [
   ["soccer","afc.asian.cup","Coupe d'Asie","AFC","🌏"],
   ["soccer","fifa.friendly","Matchs amicaux internationaux","FIFA","🤝"],
 ]);
+add("Tournois & finales", [
+  ["soccer","fifa.intercontinental_cup","Coupe intercontinentale FIFA","FIFA","🏆"],
+  ["soccer","uefa.super_cup","Supercoupe de l'UEFA","UEFA","🏆"],
+  ["soccer","fra.super_cup","Trophée des champions","France","🇫🇷"],
+  ["soccer","esp.super_cup","Supercoupe d'Espagne","Espagne","🇪🇸"],
+  ["soccer","ita.super_cup","Supercoupe d'Italie","Italie","🇮🇹"],
+  ["soccer","ger.super_cup","Supercoupe d'Allemagne","Allemagne","🇩🇪"],
+  ["soccer","eng.charity","Community Shield","Angleterre","🏴󠁧󠁢󠁥󠁮󠁧󠁿"],
+  ["soccer","conmebol.recopa","Recopa Sudamericana","CONMEBOL","🏆"],
+  ["soccer","global.finalissima","Finalissima","CONMEBOL-UEFA","🏆"],
+  ["soccer","uefa.euroq","Qualifs Euro","UEFA","🎟️"],
+  ["soccer","fifa.worldq.afc","Qualifs Mondial · Asie","AFC","🎟️"],
+  ["soccer","fifa.worldq.concacaf","Qualifs Mondial · CONCACAF","CONCACAF","🎟️"],
+  ["soccer","fifa.worldq.ofc","Qualifs Mondial · Océanie","OFC","🎟️"],
+  ["soccer","caf.nations_qual","Qualifs CAN","CAF","🎟️"],
+  ["soccer","caf.confed","Coupe de la confédération CAF","CAF","🌍"],
+  ["soccer","concacaf.nations.league","Ligue des nations CONCACAF","CONCACAF","🌎"],
+  ["soccer","uefa.champions_qual","Qualifs Ligue des champions","UEFA","⭐"],
+  ["soccer","uefa.europa_qual","Qualifs Ligue Europa","UEFA","🟠"],
+  ["soccer","fifa.olympics","Tournoi olympique","CIO","🥇"],
+  ["soccer","fifa.u20world","Coupe du monde U20","FIFA","🌍"],
+  ["soccer","fifa.u17world","Coupe du monde U17","FIFA","🌍"],
+  ["soccer","uefa.euro_u21","Euro Espoirs","UEFA","🇪🇺"],
+  ["soccer","club.friendly","Matchs amicaux de clubs","Monde","🤝"],
+]);
 add("Football féminin", [
   ["soccer","fifa.wwc","Coupe du monde féminine","FIFA","🌍",1],
   ["soccer","uefa.wchampions","Ligue des champions féminine","UEFA","⭐",1],
@@ -113,9 +138,13 @@ export const keyOf = c => `${c.s}/${c.l}`;
 export const findComp = (s, l) => R.find(c => c.s === s && c.l === l);
 
 // Compétitions interrogées par l'onglet Live (les plus suivies, pour limiter le nombre d'appels)
+// Tournois ponctuels (finales, supercoupes…) : toujours vérifiés, ils ne renvoient rien hors période
+export const CUPS = ["fifa.intercontinental_cup","fifa.cwc","uefa.super_cup","fra.super_cup","esp.super_cup","ita.super_cup",
+  "ger.super_cup","eng.charity","conmebol.recopa","global.finalissima","conmebol.sudamericana","caf.champions","afc.champions",
+  "concacaf.champions","concacaf.gold","conmebol.america","afc.asian.cup","uefa.euro","fifa.olympics","club.friendly"];
 export const LIVE_LEAGUES = [
   "fra.1","fra.2","eng.1","eng.2","esp.1","ita.1","ger.1","por.1","ned.1","bel.1","tur.1","sco.1",
   "uefa.champions","uefa.europa","uefa.europa.conf","uefa.nations","fifa.world","fifa.worldq.uefa","fifa.friendly",
   "usa.1","mex.1","bra.1","arg.1","ksa.1","jpn.1","conmebol.libertadores","caf.nations","fra.coupe_de_france",
-  "eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","ger.dfb_pokal","uefa.wchampions","fra.w.1","eng.w.1",
+  "eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","ger.dfb_pokal","uefa.wchampions","fra.w.1","eng.w.1", ...CUPS,
 ].map(l => R.find(c => c.l === l)).filter(Boolean);
