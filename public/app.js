@@ -181,7 +181,7 @@ function crestStyle(team) {
 }
 function logo(team, cls = "logo") {
   const src = team?.logo || team?.logos?.[0]?.href;
-  const ab = esc((team?.abbreviation || team?.shortDisplayName || team?.displayName || "?").slice(0, 3));
+  const ab = esc((team?.abbreviation || team?.shortDisplayName || team?.displayName || team?.name || "").slice(0, 3));
   if (!src) return `<span class="${cls} ph"${crestStyle(team)}>${ab}</span>`;
   return `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" data-ph="${ab}">`;
 }
@@ -192,13 +192,16 @@ function headOf(a) {
   if (h) return h;
   return !DEMO && a.id && /^\d+$/.test(String(a.id)) ? `https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png` : "";
 }
+// Nom d'un joueur quel que soit le champ fourni par la source
+const nameOf = a => a ? (a.displayName || a.fullName || a.name || [a.firstName, a.lastName].filter(Boolean).join(" ") || a.shortName || "") : "";
+const SILHOUETTE = `<svg viewBox="0 0 24 24" width="60%" height="60%" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor" opacity=".55"/><path d="M3.5 21c.8-4.4 4.2-7 8.5-7s7.7 2.6 8.5 7z" fill="currentColor" opacity=".55"/></svg>`;
 // Photo de secours (TheSportsDB via le serveur) quand ESPN n'en a pas
 const faceAlt = name => PROXY && !DEMO && name && String(name).trim().includes(" ") ? `/api/face?n=${encodeURIComponent(String(name).trim())}` : "";
 function face(src, name, cls = "ph-img") {
-  const ini = esc(String(name || "?").split(/\s+/).map(w => w[0]).slice(0, 2).join(""));
+  const ini = esc(String(name || "").trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).slice(0, 2).join(""));
   const alt = faceAlt(name);
   if (!src && alt) src = alt;
-  return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" data-ph="${ini}"${alt && src !== alt ? ` data-alt="${esc(alt)}"` : ""}>` : `<span class="${cls}">${ini}</span>`;
+  return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" data-ph="${ini || "·"}"${alt && src !== alt ? ` data-alt="${esc(alt)}"` : ""}>` : `<span class="${cls}">${ini || SILHOUETTE}</span>`;
 }
 // Remplace les images cassées par des initiales
 document.addEventListener("error", e => {
@@ -208,7 +211,7 @@ document.addEventListener("error", e => {
   if (img.tagName !== "IMG" || !img.dataset.ph) return;
   const span = document.createElement("span");
   span.className = img.className + (img.classList.contains("logo") ? " ph" : "");
-  span.textContent = img.dataset.ph;
+  if (img.dataset.ph === "·") span.innerHTML = SILHOUETTE; else span.textContent = img.dataset.ph;
   img.replaceWith(span);
 }, true);
 
@@ -688,7 +691,7 @@ async function leadersInto(c, body, my) {
     body.innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${cats.slice(0, 4).map(cat => `
       <div class="glass" style="padding:8px"><div class="gname" style="padding:8px 10px">${esc(CAT_FR[cat.key] || cat.name)}</div>${cat.leaders.slice(0, 10).map((x, i) => {
         notePlayer(x.a, c.s, c.l, x.team);
-        return `<a class="person press" href="#/player/${c.s}/${c.l}/${x.a.id}"><span class="num">${i + 1}</span>${face(headOf(x.a), x.a.displayName)}<span class="grow"><div class="ellip" style="font-weight:700">${esc(x.a.displayName)}</div><div class="faint ellip" style="font-size:12.5px">${esc(x.team?.displayName || "")}</div></span><b style="font-size:18px">${esc(x.v)}</b></a>`;
+        return `<a class="person press" href="#/player/${c.s}/${c.l}/${x.a.id}"><span class="num">${i + 1}</span>${face(headOf(x.a), nameOf(x.a))}<span class="grow"><div class="ellip" style="font-weight:700">${esc(nameOf(x.a))}</div><div class="faint ellip" style="font-size:12.5px">${esc(x.team?.displayName || "")}</div></span><b style="font-size:18px">${esc(x.v)}</b></a>`;
       }).join("")}</div>`).join("")}</div>`;
   } catch {
     if (!alive(my)) return;
@@ -782,7 +785,7 @@ async function teamRoster(s, l, t, body, my) {
     body.innerHTML = `${coach ? `<div class="glass person" style="margin-bottom:12px"><span class="ph-img">🧑‍💼</span><span class="grow"><div class="faint" style="font-size:12px">Entraîneur</div><b>${esc(`${coach.firstName || ""} ${coach.lastName || ""}`.trim())}</b></span></div>` : ""}
       ${[...new Set(order)].filter(g => groups[g]).map(g => `<div class="glass" style="padding:6px;margin-bottom:12px"><div class="gname" style="padding:10px 10px 6px">${esc(g)} · ${groups[g].length}</div>
       ${groups[g].sort((a, b) => (+a.jersey || 99) - (+b.jersey || 99)).map(a => { notePlayer(a, s, l, t);
-        return `<a class="person press" href="#/player/${s}/${l}/${a.id}"><span class="num">${esc(a.jersey || "")}</span>${face(headOf(a), a.displayName)}<span class="grow"><div class="ellip" style="font-weight:700">${esc(a.displayName || a.fullName)}</div><div class="faint ellip" style="font-size:12.5px">${[a.age ? a.age + " ans" : "", a.citizenship || "", a.displayHeight || ""].filter(Boolean).map(esc).join(" · ")}</div></span>${a.flag?.href ? `<img src="${esc(a.flag.href)}" alt="" style="width:22px;border-radius:3px">` : ""}</a>`; }).join("")}</div>`).join("")}`;
+        return `<a class="person press" href="#/player/${s}/${l}/${a.id}"><span class="num">${esc(a.jersey || "")}</span>${face(headOf(a), nameOf(a))}<span class="grow"><div class="ellip" style="font-weight:700">${esc(nameOf(a))}</div><div class="faint ellip" style="font-size:12.5px">${[a.age ? a.age + " ans" : "", a.citizenship || "", a.displayHeight || ""].filter(Boolean).map(esc).join(" · ")}</div></span>${a.flag?.href ? `<img src="${esc(a.flag.href)}" alt="" style="width:22px;border-radius:3px">` : ""}</a>`; }).join("")}</div>`).join("")}`;
   } catch (e) { body.innerHTML = errorBox(e.message, "l'effectif"); }
 }
 function teamInfo(s, l, t, body) {
@@ -903,7 +906,7 @@ async function renderPlayer(s, l, id) {
     ["Pied fort", a.foot || a.footed || a.preferredFoot || ""], ["Club", team.displayName || ""],
   ].filter(([, v]) => v);
   view().innerHTML = `
-    <section class="ent glass pro"><span class="big photo">${face(headOf(a), a.displayName, "")}</span>
+    <section class="ent glass pro"><span class="big photo">${face(headOf(a), nameOf(a), "")}</span>
       <div class="grow"><h1>${esc(a.displayName)}</h1>${team.id ? `<a class="muted row" style="text-decoration:none;gap:6px;margin-top:3px" href="#/team/${s}/${payload.l !== "x" ? payload.l : "auto"}/${team.id}">${logo({ logo: team.logos?.[0]?.href, abbreviation: team.abbreviation }, "logo")}<span>${esc(team.displayName || "")}</span></a>` : ""}</div>
       ${followBtn("players", payload, isFav("players", a.id))}</section>
     <div class="glass" style="padding:14px;margin-top:14px"><div class="kv">${info.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div></div>
@@ -999,7 +1002,7 @@ async function renderMatch(s, l, id, tab) {
     body.innerHTML = ke.length ? `<div class="glass tl" style="padding:14px 10px">${ke.map(k => {
       const [ico, lbl] = evIcon(k);
       const side = k.team?.id ? (String(k.team.id) === String(home.team?.id) ? "h" : "a") : "c";
-      const names = (k.participants || []).map(p => p.athlete?.displayName).filter(Boolean);
+      const names = (k.participants || []).map(p => nameOf(p.athlete)).filter(Boolean);
       const sub = /substitution/i.test(k.type?.type || k.type?.text || "");
       const txt = side === "c" ? `<b>${ico} ${esc(lbl)}</b>` :
         `${k.participants?.[0]?.athlete ? face(headOf(k.participants[0].athlete), names[0], "ph-img tl-face") : ""}<b>${ico} ${esc(names[0] || lbl)}</b><small>${sub && names[1] ? "Sortie : " + esc(names[1]) : (k.scoringPlay && names[1] ? "Passe : " + esc(names[1]) : esc(lbl))}</small>`;
@@ -1126,7 +1129,7 @@ function tallyEvents(keyEvents) {
   }
   return t;
 }
-const lastName = a => a?.lastName || String(a?.shortName || a?.displayName || "").replace(/^[A-Z]\.\s*/, "").split(" ").slice(-1)[0];
+const lastName = a => a?.lastName || String(a?.shortName || a?.displayName || a?.fullName || a?.name || "").replace(/^[A-Z]\.\s*/, "").split(" ").slice(-1)[0];
 function kitColors(home, away) {
   const hex = c => "#" + String(c || "777777").replace("#", "");
   const rgb = h => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -1163,7 +1166,7 @@ function pitchHTML(s, l, home, away, rosters, keyEvents) {
     const b = (r.roster || []).filter(p => !p.starter);
     if (!b.length) return "";
     return `<div class="glass" style="padding:6px"><div class="row" style="padding:10px">${logo(cpt.team)}<b class="grow ellip">Remplaçants</b></div>${b.map(p => { const t = tally[p.athlete?.id] || {};
-      return `<a class="person press" href="#/player/${s}/${l}/${p.athlete?.id}"><span class="num">${esc(p.jersey || "")}</span>${face(headOf(p.athlete), p.athlete?.displayName)}<span class="grow ellip" style="font-weight:650">${esc(p.athlete?.displayName || "")}</span><span style="font-size:12px;white-space:nowrap">${t.g ? "⚽".repeat(Math.min(t.g, 3)) + " " : ""}${t.in || p.subbedIn ? `<span style="color:var(--good);font-weight:800">▲ ${esc(t.in)}</span>` : `<span class="faint">${esc(p.position?.abbreviation || "")}</span>`}</span></a>`; }).join("")}</div>`;
+      return `<a class="person press" href="#/player/${s}/${l}/${p.athlete?.id}"><span class="num">${esc(p.jersey || "")}</span>${face(headOf(p.athlete), nameOf(p.athlete))}<span class="grow ellip" style="font-weight:650">${esc(nameOf(p.athlete) || "")}</span><span style="font-size:12px;white-space:nowrap">${t.g ? "⚽".repeat(Math.min(t.g, 3)) + " " : ""}${t.in || p.subbedIn ? `<span style="color:var(--good);font-weight:800">▲ ${esc(t.in)}</span>` : `<span class="faint">${esc(p.position?.abbreviation || "")}</span>`}</span></a>`; }).join("")}</div>`;
   };
   if (!lines[0] && !lines[1]) return emptyBox("📋", "Compositions pas encore publiées", "Elles arrivent en général environ une heure avant le coup d'envoi.");
   return `<div class="glass" style="padding:6px">
