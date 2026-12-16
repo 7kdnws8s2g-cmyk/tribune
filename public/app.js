@@ -155,6 +155,7 @@ const API = {
     () => get("web", `/apis/site/v2/sports/${c.s}/${c.l}/statistics`, 600e3),
   ]),
   search: q => firstOk([
+    ...(PROXY ? [async () => { const r = await fetch(`/api/search?q=${encodeURIComponent(q)}`); if (!r.ok) throw new Error("recherche"); const v = await r.json(); if (!(v.results || []).some(g => (g.contents || []).length)) throw new Error("vide"); return v; }] : []),
     () => get("web", `/apis/search/v2?query=${encodeURIComponent(q)}&limit=10`, 600e3),
     () => get("web", `/apis/common/v3/search?query=${encodeURIComponent(q)}&limit=12&mode=prefix`, 600e3),
   ]),

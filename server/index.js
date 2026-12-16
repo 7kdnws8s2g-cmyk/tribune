@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { generateVAPIDKeys, sendNotification } from "./webpush.js";
 import * as AF from "./apifootball.js";
+import * as SEARCH from "./searchindex.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { snapshot, diffEvents, isRelevant, DEFAULT_PREFS, sides } from "../public/detect.js";
@@ -151,6 +152,11 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (p === "/api/search") {
+      const q = (url.searchParams.get("q") || "").slice(0, 60);
+      if (AF.enabled()) { const a = await AF.handle(`/apis/search/v2?query=${encodeURIComponent(q)}`).catch(() => null); if (a && !a.code) return sendJSON(res, 200, a); }
+      return sendJSON(res, 200, { ...SEARCH.search(q), index: SEARCH.status() });
+    }
     if (p === "/api/push/key") return sendJSON(res, 200, { publicKey: VAPID.publicKey });
 
     if (p === "/api/push/subscribe" && req.method === "POST") {
@@ -314,6 +320,10 @@ async function poll() {
 }
 
 setInterval(poll, POLL_MS);
+// Index de recherche des joueurs : construit au démarrage puis chaque jour
+const buildIndex = () => SEARCH.build(p => espnJSON("site", p), log).catch(err => log("Index de recherche", err.message));
+setTimeout(buildIndex, 3000);
+setInterval(() => { if (SEARCH.stale()) buildIndex(); }, 3600e3);
 setInterval(() => { if (state.size > 5000) state.clear(); if (subsDone.size > 20000) subsDone.clear(); }, 3600e3);
 
 server.listen(PORT, "0.0.0.0", () => log(`Tribune en ligne sur http://localhost:${PORT} · source ${AF.enabled() ? "API-Football" : "ESPN"} · surveillance toutes les ${POLL_MS / 1000} s`));
