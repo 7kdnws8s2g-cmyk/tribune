@@ -115,7 +115,7 @@ function serveStatic(req, res, pathname) {
     if (err || !st.isFile()) return sendJSON(res, 404, { error: "Introuvable" });
     const ext = path.extname(file);
     const headers = { "Content-Type": MIME[ext] || "application/octet-stream", "Content-Length": st.size,
-      "Cache-Control": /sw\.js$|\.html$/.test(file) ? "no-cache" : "public, max-age=3600" };
+      "Cache-Control": /\.(js|css|html|webmanifest)$/.test(file) ? "no-cache" : "public, max-age=3600" };
     if (file.endsWith("sw.js")) headers["Service-Worker-Allowed"] = "/";
     res.writeHead(200, headers);
     if (req.method === "HEAD") return res.end();

@@ -1561,7 +1561,12 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { lo
   if (location.protocol.startsWith("http")) {
     try { const r = await fetch("/api/health", { cache: "no-store" }); const h = r.ok ? await r.json() : {}; PROXY = h.ok === true; if (h.source) SOURCE = h.source; } catch { PROXY = false; }
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").then(async reg => {
+      // Nouvelle version installée → on recharge une fois pour l'afficher
+      const hadCtrl = !!navigator.serviceWorker.controller;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(async reg => {
+        reg.update().catch(() => {});
         const sub = await reg.pushManager?.getSubscription?.();
         serverPushOn = !!(sub && PROXY);
         if (serverPushOn) syncPushSoon();
