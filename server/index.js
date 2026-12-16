@@ -20,7 +20,7 @@ function pickDataDir() {
 }
 const DATA = pickDataDir();
 const PORT = Number(process.env.PORT) || 3000;
-const POLL_MS = Number(process.env.POLL_MS) || (AF.enabled() ? 60000 : 5000); // API-Football : quota partagé
+const POLL_MS = Number(process.env.POLL_MS) || (AF.enabled() ? 60000 : 10000); // ESPN : toutes les 10 s ; API-Football : quota partagé
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
@@ -58,7 +58,7 @@ function saveSubs() {
 const HOSTS = { site: process.env.ESPN_SITE || "https://site.api.espn.com", web: process.env.ESPN_WEB || "https://site.web.api.espn.com" };
 const cache = new Map(); // url -> { t, ttl, status, body }
 const ttlFor = p =>
-  /scoreboard|summary/.test(p) ? 4e3 :
+  /scoreboard|summary/.test(p) ? 8e3 :
   /standings|statistics/.test(p) ? 5 * 60e3 :
   /search/.test(p) ? 10 * 60e3 :
   /news/.test(p) ? 10 * 60e3 :

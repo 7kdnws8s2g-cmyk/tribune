@@ -41,7 +41,7 @@ public/            l'application (aucune étape de compilation)
   catalog.js       90 compétitions (hommes, femmes, coupes, sélections)
   sw.js            hors ligne + réception des notifications
 server/
-  index.js         serveur HTTP : relais ESPN avec cache, abonnements, surveillance des matchs (toutes les 5 s)
+  index.js         serveur HTTP : relais ESPN avec cache, abonnements, surveillance des matchs (toutes les 10 s)
   webpush.js       notifications push standard (VAPID + chiffrement aes128gcm), sans bibliothèque
 test/              tests automatiques
 ```

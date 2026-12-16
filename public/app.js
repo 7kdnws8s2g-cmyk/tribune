@@ -107,7 +107,7 @@ const HOST = { site: "https://site.api.espn.com", web: "https://site.web.api.esp
 const mem = new Map();
 const liveIds = new Set();
 
-const REFRESH = 5000;
+const REFRESH = 10000; // mise à jour des résultats toutes les 10 secondes
 let refreshing = false; // vrai pendant une mise à jour automatique : on garde l'écran, on remplace seulement les données
 const softRun = fn => { refreshing = true; try { fn(); } finally { refreshing = false; } };
 async function get(host, path, ttl = 20000) {
