@@ -165,6 +165,21 @@ function summary(l, id) {
   if (m.ph.state === "post") keyEvents.push({ id: "ft", type: { type: "end-regular-time", text: "Full Time" }, clock: { displayValue: "90'" } });
   const order = k => parseInt(k.clock.displayValue) + (k.type.type === "halftime" ? 0.5 : 0);
   keyEvents.sort((a, b) => order(a) - order(b));
+  // Commentaire fictif minute par minute (même format que le vrai commentaire ESPN/Opta)
+  const commentary = [];
+  const upTo = m.ph.state === "pre" ? 0 : Math.min(90, Math.floor(m.ph.min || 0));
+  for (let mi = 1; mi <= upTo; mi++) {
+    const rr = rng(`c${m.id}:${mi}`); if (rr() > .45) continue;
+    const side = rr() < .5 ? 0 : 1, t = side ? m.away : m.home, o = side ? m.home : m.away;
+    const xi = xiOf(t.id), pl = xi[1 + Math.floor(rr() * 10)], ox = xiOf(o.id), op = ox[1 + Math.floor(rr() * 10)];
+    const k = rr(), nm = t.n;
+    const text = k < .3 ? `Attempt ${["saved", "missed", "blocked"][Math.floor(rr() * 3)]}. ${pl.displayName} (${nm}) ${rr() < .3 ? "header" : "right footed shot"} from ${["outside the box", "the centre of the box", "very close range", "the left side of the box"][Math.floor(rr() * 4)]}.`
+      : k < .5 ? `Corner,  ${nm}. Conceded by ${op.displayName}.`
+      : k < .75 ? `Foul by ${pl.displayName} (${nm}).`
+      : k < .9 ? `Offside, ${nm}. ${pl.displayName} is caught offside.`
+      : `${pl.displayName} (${nm}) is shown the yellow card.`;
+    commentary.push({ sequence: mi, time: { displayValue: `${mi}'` }, text });
+  }
   const poss = 40 + Math.floor(r() * 21);
   const st = (base) => String(Math.round(base * f));
   const stats = (mine, sh) => [
@@ -174,7 +189,7 @@ function summary(l, id) {
     { name: "offsides", displayValue: st(r() * 4) }, { name: "saves", displayValue: st(1 + r() * 5) }];
   return {
     header: { league: { name: LEAGUE_NAMES[m.l] }, competitions: [{ ...ev.competitions[0], status: ev.status, date: ev.date }], links: [] },
-    keyEvents, boxscore: { teams: [{ team: teamObj(m.home), statistics: stats(true, m.hs) }, { team: teamObj(m.away), statistics: stats(false, m.as) }] },
+    keyEvents, commentary, boxscore: { teams: [{ team: teamObj(m.home), statistics: stats(true, m.hs) }, { team: teamObj(m.away), statistics: stats(false, m.as) }] },
     rosters: m.ph.state === "pre" && m.kick - Date.now() > 3600e3 ? [] : rosters,
     gameInfo: { venue: { fullName: `Stade de ${m.home.city}`, address: { city: m.home.city } }, attendance: m.ph.state === "pre" ? 0 : 20000 + Math.floor(r() * 50000), officials: [{ displayName: `${pick(r, FIRST)} ${pick(r, LAST)}` }] },
   };

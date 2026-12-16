@@ -1,6 +1,6 @@
 // Tribune — application (module). Données ESPN, via le serveur Tribune s'il est présent, sinon en direct.
 import { CATALOG, keyOf, findComp, LIVE_LEAGUES, CUPS } from "./catalog.js";
-import { mount2d } from "./match2d.js";
+import { mount2d, parseCommentary } from "./match2d.js";
 import { NOTIF_TYPES, DEFAULT_PREFS, snapshot, diffEvents, isRelevant, scoreVal, sides } from "./detect.js";
 import { demoRespond } from "./demo.js";
 
@@ -1039,6 +1039,15 @@ async function renderMatch(s, l, id, tab) {
 }
 
 /* ====================== Match 2D ====================== */
+// Ajoute les buts réels (événements clés) au fil d'actions s'ils n'y sont pas déjà
+function withGoals(ke, home, away, acts) {
+  const n = m => parseInt(m) || 0;
+  const goals = ke.filter(k => k.scoringPlay).map(k => ({ seq: "g" + (k.id || k.clock?.displayValue), min: k.clock?.displayValue || "", kind: "goal",
+    side: String(k.team?.id) === String(home.team?.id) ? "home" : String(k.team?.id) === String(away.team?.id) ? "away" : "",
+    player: k.participants?.[0]?.athlete?.displayName || "", res: "", loc: "", text: "" }))
+    .filter(g => !acts.some(a => a.kind === "goal" && n(a.min) === n(g.min)));
+  return [...acts, ...goals].sort((a, b) => n(a.min) - n(b.min));
+}
 let m2d = null;
 const DEFAULT_433 = [[1], [2, 5, 4, 3], [8, 6, 10], [11, 9, 7]];
 function match2dCfg(d, comp, home, away, st, id) {
@@ -1071,6 +1080,10 @@ function match2dCfg(d, comp, home, away, st, id) {
     home: { name: nm(home), color: cH, ink: inkOn(cH), gk: gkCol(), players: side(home) },
     away: { name: nm(away), color: cA, ink: inkOn(cA), gk: gkCol(), players: side(away) },
     lastScorer: { home: lastOf(home), away: lastOf(away) }, lastEvent,
+    actions: withGoals(ke, home, away, parseCommentary(d.commentary || [], {
+      homeId: String(home.team?.id || ""), awayId: String(away.team?.id || ""),
+      home: [home.team?.displayName, home.team?.shortDisplayName, home.team?.name, home.team?.location].filter(Boolean),
+      away: [away.team?.displayName, away.team?.shortDisplayName, away.team?.name, away.team?.location].filter(Boolean) })),
   };
 }
 
