@@ -5,6 +5,7 @@ import os from "node:os";
 import { generateVAPIDKeys, sendNotification } from "./webpush.js";
 import * as AF from "./apifootball.js";
 import * as SEARCH from "./searchindex.js";
+import * as FACES from "./faces.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { snapshot, diffEvents, isRelevant, DEFAULT_PREFS, sides } from "../public/detect.js";
@@ -20,6 +21,7 @@ function pickDataDir() {
   throw new Error("Aucun dossier inscriptible pour les données");
 }
 const DATA = pickDataDir();
+FACES.init(DATA);
 const PORT = Number(process.env.PORT) || 3000;
 const POLL_MS = Number(process.env.POLL_MS) || (AF.enabled() ? 60000 : 10000); // ESPN : toutes les 10 s ; API-Football : quota partagé
 
@@ -152,6 +154,11 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (p === "/api/face") {
+      const url2 = await Promise.race([FACES.face((url.searchParams.get("n") || "").slice(0, 60)), new Promise(r => setTimeout(() => r(null), 20000))]);
+      if (url2) { res.writeHead(302, { Location: url2, "Cache-Control": "public, max-age=604800" }); return res.end(); }
+      res.writeHead(404, { "Cache-Control": url2 === "" ? "public, max-age=86400" : "no-store" }); return res.end();
+    }
     if (p === "/api/search") {
       const q = (url.searchParams.get("q") || "").slice(0, 60);
       if (AF.enabled()) { const a = await AF.handle(`/apis/search/v2?query=${encodeURIComponent(q)}`).catch(() => null); if (a && !a.code) return sendJSON(res, 200, a); }

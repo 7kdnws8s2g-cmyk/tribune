@@ -1,6 +1,6 @@
 // Service worker Tribune : coquille hors ligne, cache des données, réception des notifications push.
-const VERSION = "tribune-v2.1.0";
-const SHELL = ["./", "index.html", "styles.css", "app.js", "detect.js", "catalog.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge-96.png"];
+const VERSION = "tribune-v2.3.0";
+const SHELL = ["./", "index.html", "styles.css", "app.js", "detect.js", "catalog.js", "match2d.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge-96.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION + "-shell").then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
